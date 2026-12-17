@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Killaura's TikTok Studio Toolbox</title>
+  <link rel="stylesheet" href="/dashboard/styles/dashboard.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="liveDot"></span>
+      <span>Killaura's TikTok Studio Toolbox</span>
+      <span class="pill" id="viewerBadge">Viewers: unavailable</span>
+    </div>
+
+    <div class="connect-bar">
+      <input id="ttUsername" placeholder="@tiktok_username" style="width:170px" />
+      <button id="btnConnect" class="primary">Connect LIVE</button>
+      <button id="btnDisconnect">Disconnect</button>
+    </div>
+
+    <div class="global-actions">
+      <span class="pill" id="queueBadge">Alerts: 0 | TTS: 0</span>
+      <button id="btnPauseAll">Pause Queues</button>
+      <button id="btnMuteAll">Mute All</button>
+      <button id="btnKillSwitch" class="danger">KILL SWITCH (F12)</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="sidebar" id="sidebar">
+      <button class="tab-btn active" data-tab="live-feed">1. Live Feed</button>
+      <button class="tab-btn" data-tab="gifts-alerts">2. Gifts &amp; Alerts</button>
+      <button class="tab-btn" data-tab="editor">3. Alert/Overlay Editor</button>
+      <button class="tab-btn" data-tab="scoreboard-goals">4. Scoreboard &amp; Goals</button>
+      <button class="tab-btn" data-tab="tts-vip">5. TTS &amp; VIP</button>
+      <button class="tab-btn" data-tab="interactions">6. Viewer Interactions</button>
+      <button class="tab-btn" data-tab="game-chaos">7. Game Chaos</button>
+      <button class="tab-btn" data-tab="soundboard">8. Soundboard</button>
+      <button class="tab-btn" data-tab="stats-history">9. Statistics &amp; History</button>
+      <button class="tab-btn" data-tab="profiles-settings">10. Profiles &amp; Settings</button>
+      <button class="tab-btn" data-tab="diagnostics">11. Toolbox &amp; Diagnostics</button>
+    </nav>
+
+    <main class="content">
+      <!-- 1. LIVE FEED -->
+      <section class="tab-panel active" id="tab-live-feed">
+        <div class="card">
+          <h2>Offline Simulator &amp; Quick Triggers</h2>
+          <div class="row">
+            <input id="simUser" value="KillauraFan" placeholder="Username" style="width:140px" />
+            <input id="simMsg" value="Let's go Killaura! GG!" placeholder="Chat message" style="width:240px" />
+            <button data-sim="chat">Simulate Chat</button>
+            <button data-sim="gift:Rose:1">Rose (1c)</button>
+            <button data-sim="gift:Finger Heart:5">Finger Heart (5c)</button>
+            <button data-sim="gift:Donut:30" class="gold">Donut VIP (30c)</button>
+            <button data-sim="vip_message" class="gold">Full Donut VIP Msg</button>
+            <button data-sim="gift:Galaxy:1000">Galaxy (1k)</button>
+            <button data-sim="gift:Lion:29999">Lion (29.9k)</button>
+            <button data-sim="gift:TikTok Universe:44999" class="primary">Universe (44.9k)</button>
+            <button data-sim="like">Likes (+25)</button>
+            <button data-sim="follow">Follow</button>
+            <button data-sim="share">Share</button>
+            <button data-sim="viewers">Viewers Update</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Live Event Feed</h2>
+            <div class="feed-list" id="liveFeed"></div>
+          </div>
+          <div class="card">
+            <h2>TikTok Live Studio Overlay URLs</h2>
+            <div id="overlayLinks"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GIFTS & ALERTS -->
+      <section class="tab-panel" id="tab-gifts-alerts">
+        <div class="card">
+          <h2>Alert Queue &amp; Audio Controls</h2>
+          <div class="row">
+            <button data-ctrl="alerts:pause">Pause Alerts</button>
+            <button data-ctrl="alerts:resume">Resume Alerts</button>
+            <button data-ctrl="alerts:skip">Skip Current</button>
+            <button data-ctrl="alerts:purge" class="danger">Purge Queue</button>
+            <label class="muted">Alert Volume <input id="alertVol" type="range" min="0" max="1" step="0.05" value="0.85" /></label>
+            <label class="muted"><input id="alertSilent" type="checkbox" /> Silent Mode</label>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Configured Gift &amp; Social Presets</h2>
+          <div id="presetsList" class="grid-3"></div>
+        </div>
+      </section>
+
+      <!-- 3. VISUAL EDITOR -->
+      <section class="tab-panel" id="tab-editor">
+        <div class="row">
+          <a href="/editor/alerts.html" target="_blank"><button class="primary">Open Alert Editor in New Tab</button></a>
+          <a href="/editor/overlays.html" target="_blank"><button>Open Overlay URLs &amp; Scenes</button></a>
+        </div>
+        <iframe class="editor-frame" src="/editor/alerts.html" title="Visual Alert Editor"></iframe>
+      </section>
+
+      <!-- 4. SCOREBOARD & GOALS -->
+      <section class="tab-panel" id="tab-scoreboard-goals">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Live Scoreboard</h2>
+            <div class="row">
+              <button data-ctrl="scoreboard:reset" class="danger">Reset Scoreboard</button>
+            </div>
+            <div class="grid-3">
+              <div><h3>Top Coins</h3><div id="sbCoins" class="feed-list"></div></div>
+              <div><h3>Top Likes</h3><div id="sbLikes" class="feed-list"></div></div>
+              <div><h3>Top Supporters</h3><div id="sbSupporters" class="feed-list"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Stream Goals</h2>
+            <div class="row">
+              <button data-ctrl="goals:reset" class="danger">Reset Goals</button>
+            </div>
+            <div id="goalsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. TTS & VIP -->
+      <section class="tab-panel" id="tab-tts-vip">
+        <div class="grid-2">
+          <div class="card">
+            <h2>TTS Engine &amp; Queue Controls</h2>
+            <div class="row">
+              <button data-ctrl="tts:pause">Pause TTS</button>
+              <button data-ctrl="tts:resume">Resume TTS</button>
+              <button data-ctrl="tts:skip">Skip TTS</button>
+              <button data-ctrl="tts:purge" class="danger">Purge TTS</button>
+            </div>
+            <div class="row">
+              <select id="ttsEngine">
+                <option value="edge">Neural Edge TTS (with Web Speech Fallback)</option>
+                <option value="webspeech">Web Speech API Only</option>
+              </select>
+              <select id="ttsVoice">
+                <option value="en-US-GuyNeural">en-US-GuyNeural</option>
+                <option value="en-US-AriaNeural">en-US-AriaNeural</option>
+                <option value="en-US-JennyNeural">en-US-JennyNeural</option>
+                <option value="en-GB-RyanNeural">en-GB-RyanNeural</option>
+                <option value="fr-FR-HenriNeural">fr-FR-HenriNeural</option>
+                <option value="fr-FR-DeniseNeural">fr-FR-DeniseNeural</option>
+              </select>
+              <label class="muted"><input id="ttsReadChat" type="checkbox" /> Read All Chat</label>
+              <label class="muted"><input id="ttsReadGifts" type="checkbox" checked /> Read Gifts</label>
+              <button id="btnSaveTts" class="ok">Save TTS Settings</button>
+            </div>
+            <div class="row">
+              <input id="ttsTestText" placeholder="Type manual TTS message..." style="flex:1" />
+              <button id="btnSpeakManual" class="primary">Speak Now</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Donut VIP Priority Queue</h2>
+            <div class="row">
+              <button data-ctrl="vip:clear" class="danger">Clear Armed VIPs</button>
+              <span class="muted">Donut (30 coins) arms viewer's next chat message for VIP Spotlight + Priority TTS.</span>
+            </div>
+            <h3>Currently Armed Viewers</h3>
+            <div id="vipArmed" class="feed-list"></div>
+            <h3>VIP History</h3>
+            <div id="vipHistory" class="feed-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. VIEWER INTERACTIONS -->
+      <section class="tab-panel" id="tab-interactions">
+        <div class="card">
+          <h2>Viewer Interaction Rules</h2>
+          <p class="muted">Triggers (gift, coin threshold, follow, share, likes, chat command, VIP) execute actions with cooldown &amp; repeat protection.</p>
+          <div id="interactionsList" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- 7. GAME CHAOS -->
+      <section class="tab-panel" id="tab-game-chaos">
+        <div class="card">
+          <h2>Game Chaos (Optional &amp; Strictly Protected)</h2>
+          <div class="row">
+            <span class="pill danger" id="gcStatusPill">DISABLED</span>
+            <button id="btnGcEnable" class="gold">Arm Game Chaos</button>
+            <button id="btnGcDisable">Disable</button>
+            <button data-ctrl="game:kill_switch" class="danger">EMERGENCY KILL SWITCH (F12)</button>
+            <button id="btnGcInspect">Inspect Active Window</button>
+          </div>
+          <div class="row">
+            <label class="muted"><input id="gcSimMode" type="checkbox" checked /> Simulation Mode (No Win32 Inputs Sent)</label>
+            <input id="gcProcs" placeholder="Whitelisted .exe (comma-separated, e.g. javaw.exe,Minecraft.Windows.exe)" style="flex:1" />
+            <button id="btnSaveGc" class="ok">Save Whitelist</button>
+          </div>
+          <div class="row">
+            <button data-gc-test="jump">Test Jump</button>
+            <button data-gc-test="crouch">Test Crouch</button>
+            <button data-gc-test="blindness_overlay">Test Safe Overlay Blindness</button>
+          </div>
+          <div id="gcForeground" class="muted"></div>
+          <h3>Game Chaos Audit Log</h3>
+          <div id="gcHistory" class="feed-list"></div>
+        </div>
+      </section>
+
+      <!-- 8. SOUNDBOARD -->
+      <section class="tab-panel" id="tab-soundboard">
+        <div class="card">
+          <h2>Soundboard</h2>
+          <div class="row">
+            <button data-ctrl="soundboard:stop_all" class="danger">Stop All Sounds</button>
+            <label class="muted">Upload Local Sound <input id="sbUpload" type="file" accept="audio/*" /></label>
+          </div>
+          <div id="soundGrid" class="sound-grid"></div>
+        </div>
+      </section>
+
+      <!-- 9. STATISTICS & HISTORY -->
+      <section class="tab-panel" id="tab-stats-history">
+        <div class="card">
+          <h2>Session Statistics (TikTok-Provided vs Locally Computed)</h2>
+          <div class="row">
+            <button id="btnRefreshStats">Refresh Stats</button>
+            <a href="/api/stats/export.md" target="_blank"><button class="ok">Export Summary (.md)</button></a>
+          </div>
+          <div class="grid-4" id="statsGrid"></div>
+        </div>
+        <div class="card">
+          <h2>Recent SQLite Event History</h2>
+          <div id="historyList" class="feed-list"></div>
+        </div>
+      </section>
+
+      <!-- 10. PROFILES & SETTINGS -->
+      <section class="tab-panel" id="tab-profiles-settings">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Profiles</h2>
+            <div class="row">
+              <input id="newProfileName" placeholder="New profile name" />
+              <button id="btnCreateProfile" class="primary">Create Profile</button>
+            </div>
+            <div id="profilesList" class="feed-list"></div>
+          </div>
+
+          <div class="card">
+            <h2>Backups &amp; Recovery</h2>
+            <div class="row">
+              <button id="btnCreateBackup" class="ok">Create Backup Now</button>
+              <a href="/api/export/config" target="_blank"><button>Export Sanitized JSON</button></a>
+              <button id="btnResetDefaults" class="danger">Restore Defaults</button>
+            </div>
+            <div id="backupsList" class="feed-list"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>UI &amp; Performance Settings</h2>
+            <div class="row">
+              <label class="muted"><input id="chkPerfMode" type="checkbox" /> Performance Mode (Reduce Particles)</label>
+              <label class="muted"><input id="chkCompactMode" type="checkbox" /> Compact Dashboard Mode</label>
+              <button id="btnSaveGeneral" class="ok">Save</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Local Plugins (Disabled by Default)</h2>
+            <div id="pluginsList" class="feed-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. DIAGNOSTICS -->
+      <section class="tab-panel" id="tab-diagnostics">
+        <div class="card">
+          <h2>System Health &amp; Watchdog</h2>
+          <div class="row">
+            <a href="/api/diagnostics" target="_blank"><button class="ok">Export Diagnostic Report (Secret-Free)</button></a>
+          </div>
+          <div class="grid-4" id="healthGrid"></div>
+          <h3>Live Server Logs</h3>
+          <pre class="log-box" id="logBox"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/dashboard/modules/app.js"></script>
+</body>
+</html>

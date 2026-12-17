@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "activeProfile": "default",
+  "general": {
+    "performanceMode": false,
+    "compactMode": false,
+    "muteAll": false,
+    "maxParticles": 80,
+    "defaultUsername": "",
+    "dashboardLayout": {}
+  },
+  "alerts": {
+    "volume": 0.85,
+    "silentMode": false,
+    "defaultDurationMs": 4500,
+    "presets": [
+      {
+        "id": "rose",
+        "name": "Rose",
+        "giftName": "Rose",
+        "minCoins": 1,
+        "maxCoins": 4,
+        "tier": "common",
+        "color": "#ff3b6b",
+        "accent": "#ff85a2",
+        "animation": "pop-burst",
+        "sound": "synth:rose",
+        "mediaUrl": "",
+        "durationMs": 3200,
+        "titleTemplate": "{user} sent {count}x Rose!",
+        "subtitleTemplate": "{coins} coins",
+        "position": { "x": 50, "y": 22 },
+        "scale": 1,
+        "fontFamily": "Inter, system-ui, sans-serif",
+        "enabled": true
+      },
+      {
+        "id": "finger_heart",
+        "name": "Finger Heart",
+        "giftName": "Finger Heart",
+        "minCoins": 5,
+        "maxCoins": 29,
+        "tier": "uncommon",
+        "color": "#ff5cc8",
+        "accent": "#ffd1ef",
+        "animation": "heart-wave",
+        "sound": "synth:heart",
+        "mediaUrl": "",
+        "durationMs": 3800,
+        "titleTemplate": "{user} sent {count}x Finger Heart!",
+        "subtitleTemplate": "{coins} coins",
+        "position": { "x": 50, "y": 22 },
+        "scale": 1.05,
+        "fontFamily": "Inter, system-ui, sans-serif",
+        "enabled": true
+      },
+      {
+        "id": "donut",
+        "name": "Donut VIP",
+        "giftName": "Doughnut",
+        "aliases": ["Donut", "Doughnut"],
+        "minCoins": 30,
+        "maxCoins": 99,
+        "tier": "vip",
+        "color": "#ffb703",
+        "accent": "#ffe699",
+        "animation": "golden-vip",
+        "sound": "synth:donut",
+        "mediaUrl": "",
+        "durationMs": 5000,
+        "titleTemplate": "VIP ARMED: {user} sent a Donut!",
+        "subtitleTemplate": "Next chat message gets VIP Spotlight + Priority TTS",
+        "position": { "x": 50, "y": 20 },
+        "scale": 1.12,
+        "fontFamily": "Inter, system-ui, sans-serif",
+        "enabled": true
+      },
+      {
+        "id": "galaxy",
+        "name": "Galaxy",
+        "giftName": "Galaxy",
+        "minCoins": 1000,
+        "maxCoins": 9999,
+        "tier": "epic",
+        "color": "#7b2cbf",
+        "accent": "#4cc9f0",
+        "animation": "cosmic-warp",
+        "sound": "synth:galaxy",
+        "mediaUrl": "",
+        "durationMs": 6500,
+        "titleTemplate": "COSMIC GIFT! {user} sent a Galaxy!",
+        "subtitleTemplate": "{coins} coins",
+        "position": { "x": 50, "y": 18 },
+        "scale": 1.2,
+        "fontFamily": "Inter, system-ui, sans-serif",
+        "enabled": true
+      },
+      {
+        "id": "lion",
+        "name": "Lion",
+        "giftName": "Lion",
+        "minCoins": 10000,
+        "maxCoins": 39999,
+        "tier": "legendary",
+        "color": "#f59e0b",
+        "accent": "#fef08a",
+        "animation": "royal-roar",
+        "sound": "synth:lion",
+        "mediaUrl": "",
+        "durationMs": 8000,
+        "titleTemplate": "ROYAL LION! {user} unleashed a Lion!",
+        "subtitleTemplate": "{coins} coins",
+        "position": { "x": 50, "y": 18 },
+        "scale": 1.28,
+        "fontFamily": "Inter, system-ui, sans-serif",
+        "enabled": true
+      },
+      {
+        "id": "tiktok_universe",
+        "name": "TikTok Universe",
+        "giftName": "TikTok Universe",
+        "minCoins": 40000,
+        "maxCoins": 1000000,
+        "tier": "mythic",
+        "color": "#00f5d4",
+        "accent": "#f72585",
+        "animation": "universe-nova",
+        "sound": "synth:universe",
+        "mediaUrl": "",
+        "durationMs": 10000,
+        "titleTemplate": "TIKTOK UNIVERSE! {user} BROKE THE STREAM!",
+        "subtitleTemplate": "{coins} coins",
+        "position": { "x": 50, "y": 18 },
+        "scale": 1.35,
+        "fontFamily": "Inter, system-ui, sans-serif",
+        "enabled": true
+      },
+      {
+        "id": "follow",
+        "name": "New Follower",
+        "eventType": "follow",
+        "tier": "social",
+        "color": "#2ec4b6",
+        "accent": "#cbf3f0",
+        "animation": "slide-glow",
+        "sound": "synth:follow",
+        "mediaUrl": "",
+        "durationMs": 3200,
+        "titleTemplate": "{user} just followed!",
+        "subtitleTemplate": "Welcome to the stream",
+        "position": { "x": 50, "y": 24 },
+        "scale": 1,
+        "fontFamily": "Inter, system-ui, sans-serif",
+        "enabled": true
+      },
+      {
+        "id": "share",
+        "name": "Stream Share",
+        "eventType": "share",
+        "tier": "social",
+        "color": "#3a86ff",
+        "accent": "#bde0fe",
+        "animation": "slide-glow",
+        "sound": "synth:share",
+        "mediaUrl": "",
+        "durationMs": 3000,
+        "titleTemplate": "{user} shared the LIVE!",
+        "subtitleTemplate": "Thank you for spreading the word",
+        "position": { "x": 50, "y": 24 },
+        "scale": 1,
+        "fontFamily": "Inter, system-ui, sans-serif",
+        "enabled": true
+      }
+    ]
+  },
+  "vip": {
+    "enabled": true,
+    "triggerGifts": ["Donut", "Doughnut"],
+    "minCoins": 30,
+    "ttlSeconds": 300,
+    "stackPolicy": "refresh",
+    "maxMessageLength": 220,
+    "allowBypassCooldown": false,
+    "vipVoice": "en-US-AriaNeural"
+  },
+  "tts": {
+    "enabled": true,
+    "engine": "edge",
+    "fallbackToWebSpeech": true,
+    "voice": "en-US-GuyNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "volume": 0.9,
+    "readAllChat": false,
+    "readGifts": true,
+    "minGiftCoins": 5,
+    "maxLength": 220,
+    "globalCooldownMs": 1500,
+    "userCooldownMs": 8000,
+    "blockUrls": true,
+    "blockRepetition": true,
+    "blockedWords": [],
+    "subtitlesEnabled": true,
+    "pronunciationMap": {
+      "gg": "good game",
+      "killaura": "Kill Aura"
+    },
+    "voiceRules": []
+  },
+  "scoreboard": {
+    "topCount": 5,
+    "showCoins": true,
+    "showLikes": true,
+    "showSupporters": true,
+    "weights": {
+      "coin": 10,
+      "like": 0.1,
+      "chat": 1,
+      "share": 15,
+      "follow": 20
+    },
+    "overtakeSound": "synth:overtake"
+  },
+  "goals": [
+    {
+      "id": "goal-likes",
+      "title": "Like Goal",
+      "type": "likes",
+      "current": 0,
+      "target": 10000,
+      "color": "#ff3b6b",
+      "enabled": true,
+      "resetPerSession": true
+    },
+    {
+      "id": "goal-coins",
+      "title": "Coin Goal",
+      "type": "coins",
+      "current": 0,
+      "target": 1000,
+      "color": "#ffb703",
+      "enabled": true,
+      "resetPerSession": true
+    }
+  ],
+  "chat": {
+    "maxMessages": 12,
+    "messageLifetimeMs": 30000,
+    "compact": false,
+    "largeText": false,
+    "highlightKeywords": ["killaura", "vip", "gg"],
+    "burstLimitPerSec": 10
+  },
+  "soundboard": {
+    "volume": 0.85,
+    "maxConcurrent": 3,
+    "sounds": [
+      { "id": "airhorn", "name": "Airhorn", "category": "Hype", "src": "synth:airhorn", "favorite": true, "shortcut": "1" },
+      { "id": "vine-boom", "name": "Bass Drop", "category": "Meme", "src": "synth:boom", "favorite": true, "shortcut": "2" },
+      { "id": "applause", "name": "Victory Chime", "category": "Hype", "src": "synth:victory", "favorite": false, "shortcut": "3" },
+      { "id": "bruh", "name": "Sad Trombone", "category": "Fail", "src": "synth:fail", "favorite": false, "shortcut": "4" },
+      { "id": "coin", "name": "Coin Ding", "category": "SFX", "src": "synth:coin", "favorite": true, "shortcut": "5" },
+      { "id": "laser", "name": "Laser Zap", "category": "SFX", "src": "synth:laser", "favorite": false, "shortcut": "6" }
+    ]
+  },
+  "interactions": [
+    {
+      "id": "rule-gg-chime",
+      "name": "Chat !hype Sound",
+      "enabled": true,
+      "trigger": { "type": "chat_command", "command": "!hype" },
+      "cooldownMs": 10000,
+      "maxRepeats": 0,
+      "priority": 40,
+      "actions": [
+        { "type": "sound", "soundId": "airhorn" },
+        { "type": "overlay_event", "text": "{user} triggered HYPE!" }
+      ]
+    },
+    {
+      "id": "rule-galaxy-tts",
+      "name": "Galaxy Shoutout TTS",
+      "enabled": true,
+      "trigger": { "type": "coin_threshold", "minCoins": 1000 },
+      "cooldownMs": 5000,
+      "maxRepeats": 0,
+      "priority": 80,
+      "actions": [
+        { "type": "tts", "template": "Huge shoutout to {user} for {coins} coins!" }
+      ]
+    }
+  ],
+  "overlays": {
+    "defaultMode": "vertical",
+    "scenes": [
+      { "id": "default-vertical", "name": "Vertical 1080x1920", "mode": "vertical", "theme": "neon-dark" },
+      { "id": "default-horizontal", "name": "Horizontal 1920x1080", "mode": "horizontal", "theme": "neon-dark" }
+    ],
+    "layout": {
+      "alerts": { "x": 50, "y": 20, "scale": 1, "opacity": 1 },
+      "tts": { "x": 50, "y": 78, "scale": 1, "opacity": 1 },
+      "scoreboard": { "x": 8, "y": 8, "scale": 1, "opacity": 0.95 },
+      "chat": { "x": 8, "y": 55, "scale": 1, "opacity": 0.92 },
+      "goals": { "x": 50, "y": 6, "scale": 1, "opacity": 0.95 },
+      "events": { "x": 8, "y": 84, "scale": 1, "opacity": 0.92 }
+    }
+  },
+  "plugins": {
+    "enabled": []
+  },
+  "gameChaos": {
+    "enabled": false,
+    "simulationMode": true,
+    "killSwitchShortcut": "F12",
+    "allowedProcesses": [],
+    "allowedWindowTitles": [],
+    "maxActionDurationMs": 5000,
+    "globalCooldownMs": 3000,
+    "actions": [
+      { "id": "jump", "name": "Force Jump (Space)", "key": "SPACE", "durationMs": 200, "cooldownMs": 3000, "enabled": true },
+      { "id": "crouch", "name": "Hold Crouch (Ctrl)", "key": "LCONTROL", "durationMs": 1500, "cooldownMs": 5000, "enabled": true },
+      { "id": "drop_item", "name": "Drop Item (Q)", "key": "Q", "durationMs": 100, "cooldownMs": 8000, "enabled": false },
+      { "id": "blindness_overlay", "name": "Overlay Blindness (Safe)", "key": "OVERLAY_ONLY", "durationMs": 2500, "cooldownMs": 10000, "enabled": true }
+    ]
+  }
+}

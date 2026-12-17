@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Killaura Scoreboard Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100vw; height: 100vh; background: transparent !important; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #fff; }
+    #board {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      width: 310px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(12, 15, 26, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .sec-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #ffb703; margin: 8px 0 6px; }
+    .sec-title:first-child { margin-top: 0; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 8px; font-size: 14px; background: rgba(255, 255, 255, 0.04); margin-bottom: 4px; }
+    .row.first { background: rgba(255, 183, 3, 0.18); border: 1px solid rgba(255, 183, 3, 0.45); font-weight: 800; }
+    .rank { width: 22px; color: #94a3b8; font-weight: 700; }
+    .row.first .rank { color: #ffb703; }
+    .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .val { font-weight: 700; color: #4cc9f0; margin-left: 8px; }
+    #overtake {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffb703, #ff3b6b);
+      color: #0b0d14;
+      font-weight: 900;
+      font-size: 16px;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    #overtake.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  </style>
+</head>
+<body>
+  <div id="overtake"></div>
+  <div id="board">
+    <div class="sec-title">Top Coins</div>
+    <div id="coins"></div>
+    <div class="sec-title">Top Likes</div>
+    <div id="likes"></div>
+    <div class="sec-title">Top Supporters</div>
+    <div id="supporters"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/overlays/overlay-common.js"></script>
+  <script>
+    const { escapeHtml, playSound, connectOverlaySocket } = window.KillauraOverlay;
+    const socket = connectOverlaySocket();
+    const overtakeEl = document.getElementById('overtake');
+    let otTimer = null;
+
+    function renderList(elId, list, suffix = '') {
+      const el = document.getElementById(elId);
+      if (!list || !list.length) {
+        el.innerHTML = '<div class="row"><span class="name" style="color:#64748b">No data yet</span></div>';
+        return;
+      }
+      el.innerHTML = list.map((item, idx) => `
+        <div class="row ${idx === 0 ? 'first' : ''}">
+          <span class="rank">#${idx + 1}</span>
+          <span class="name">${escapeHtml(item.user)}</span>
+          <span class="val">${Number(item.value).toLocaleString()}${suffix}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateBoard(snap) {
+      if (!snap) return;
+      renderList('coins', snap.topCoins, ' c');
+      renderList('likes', snap.topLikes, ' ♥');
+      renderList('supporters', snap.topSupporters, ' pts');
+
+      if (Array.isArray(snap.overtakes) && snap.overtakes.length > 0) {
+        const ot = snap.overtakes[0];
+        clearTimeout(otTimer);
+        overtakeEl.textContent = `NEW #1 ${ot.category.toUpperCase()}: ${ot.newLeader}!`;
+        overtakeEl.classList.add('show');
+        playSound(snap.overtakeSound || 'synth:overtake', 0.8);
+        otTimer = setTimeout(() => overtakeEl.classList.remove('show'), 3800);
+      }
+    }
+
+    socket.on('init:state', (s) => updateBoard(s.scoreboard));
+    socket.on('scoreboard:update', updateBoard);
+  </script>
+</body>
+</html>

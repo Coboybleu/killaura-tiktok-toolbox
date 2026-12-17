@@ -1,0 +1,66 @@
+{
+  "name": "killaura-tiktok-toolbox",
+  "version": "1.0.0",
+  "description": "Killaura's TikTok Studio Toolbox — Local TikTok Live Studio overlay, TTS, Donut VIP, scoreboard, interactions, and stream control suite",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/unit/*.test.js tests/integration/*.test.js",
+    "electron": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "keywords": [
+    "tiktok",
+    "live",
+    "studio",
+    "overlay",
+    "tts",
+    "stream",
+    "toolbox"
+  ],
+  "author": "Killaura",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "msedge-tts": "^2.1.1",
+    "multer": "^1.4.5-lts.1",
+    "socket.io": "^4.8.4",
+    "tiktok-live-connector": "^2.6.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.killaura.tiktok-toolbox",
+    "productName": "Killaura TikTok Studio Toolbox",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "server/**/*",
+      "public/**/*",
+      "data/config/default.json",
+      "plugins/README.md",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Killaura Overlay Scene Editor</title>
+  <style>
+    :root { --bg:#0b0f1a; --panel:#13192b; --border:#24304d; --text:#eef2ff; --muted:#94a3b8; --cyan:#4cc9f0; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; padding:20px; }
+    h1 { font-size:20px; margin-bottom:14px; color:var(--cyan); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; }
+    .card h2 { font-size:15px; margin-bottom:8px; text-transform:capitalize; }
+    .url { font-family:monospace; font-size:12px; background:#090d17; padding:8px; border-radius:8px; word-break:break-all; margin:8px 0; color:#9ef01a; }
+    .btns { display:flex; gap:8px; flex-wrap:wrap; }
+    button, a.btn { padding:7px 11px; border-radius:8px; border:1px solid var(--border); background:#1c2540; color:var(--text); font-weight:700; font-size:12px; text-decoration:none; cursor:pointer; }
+    button:hover, a.btn:hover { border-color:var(--cyan); }
+  </style>
+</head>
+<body>
+  <h1>Overlay Scenes & TikTok Live Studio URLs</h1>
+  <p style="color:var(--muted);margin-bottom:16px;font-size:13px;">Add any URL below as a Browser Source in TikTok Live Studio. Background is 100% transparent.</p>
+  <div class="grid" id="grid"></div>
+  <p style="margin-top:18px;"><a href="/dashboard" class="btn">← Back to Dashboard</a></p>
+
+  <script>
+    const overlays = ['alerts', 'tts', 'scoreboard', 'chat', 'goals', 'events'];
+    const base = window.location.origin;
+    const grid = document.getElementById('grid');
+
+    grid.innerHTML = overlays.map((name) => {
+      const vUrl = `${base}/overlay/${name}?mode=vertical`;
+      const hUrl = `${base}/overlay/${name}?mode=horizontal`;
+      return `
+        <div class="card">
+          <h2>${name} Overlay</h2>
+          <div class="url">${vUrl}</div>
+          <div class="btns">
+            <button onclick="navigator.clipboard.writeText('${vUrl}')">Copy Vertical (1080×1920)</button>
+            <button onclick="navigator.clipboard.writeText('${hUrl}')">Copy Horizontal (1920×1080)</button>
+            <a class="btn" href="${vUrl}&debug=1" target="_blank">Preview</a>
+          </div>
+        </div>
+      `;
+    }).join('');
+  </script>
+</body>
+</html>

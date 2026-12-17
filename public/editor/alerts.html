@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Killaura Visual Alert Editor</title>
+  <style>
+    :root { --bg:#0b0f1a; --panel:#13192b; --border:#24304d; --text:#eef2ff; --muted:#94a3b8; --accent:#ff3b6b; --cyan:#4cc9f0; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; display:grid; grid-template-columns:340px 1fr; height:100vh; overflow:hidden; }
+    aside { background:var(--panel); border-right:1px solid var(--border); padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+    h1 { font-size:16px; font-weight:800; color:var(--cyan); }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:600; }
+    input, select { width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:#0d1220; color:var(--text); font-size:13px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+    button { padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#1c2540; color:var(--text); font-weight:700; font-size:12px; cursor:pointer; }
+    button:hover { border-color:var(--cyan); }
+    button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    button.ok { background:#10b981; border-color:#10b981; color:#04110b; }
+    main { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; gap:12px; background:radial-gradient(circle at top,#182038,#090c14); }
+    .toolbar { display:flex; gap:8px; align-items:center; }
+    #viewport {
+      position:relative;
+      background-image: linear-gradient(45deg,#181f33 25%,transparent 25%),linear-gradient(-45deg,#181f33 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#181f33 75%),linear-gradient(-45deg,transparent 75%,#181f33 75%);
+      background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0;
+      border:2px solid var(--border); border-radius:12px; overflow:hidden; user-select:none;
+    }
+    #viewport.vertical { width:337px; height:600px; }
+    #viewport.horizontal { width:720px; height:405px; }
+    #preview-card {
+      position:absolute; transform:translate(-50%,-50%); min-width:220px; max-width:85%; padding:14px 18px; border-radius:16px;
+      background:rgba(16,18,30,0.92); border:2px solid #ff3b6b; text-align:center; cursor:grab;
+    }
+    #preview-card:active { cursor:grabbing; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; color:#0b0d14; margin-bottom:6px; text-transform:uppercase; }
+    .title { font-size:16px; font-weight:900; }
+    .sub { font-size:12px; margin-top:4px; }
+    .status { font-size:12px; color:#9ef01a; min-height:16px; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Visual Alert Editor</h1>
+    <div>
+      <label>Alert Preset</label>
+      <select id="presetSelect"></select>
+    </div>
+    <div>
+      <label>Title Template ({user}, {count}, {giftName}, {coins})</label>
+      <input id="titleTemplate" />
+    </div>
+    <div>
+      <label>Subtitle Template</label>
+      <input id="subtitleTemplate" />
+    </div>
+    <div class="row">
+      <div><label>Primary Color</label><input id="color" type="color" /></div>
+      <div><label>Accent Color</label><input id="accent" type="color" /></div>
+    </div>
+    <div class="row">
+      <div><label>Duration (ms)</label><input id="durationMs" type="number" min="800" max="20000" step="100" /></div>
+      <div><label>Scale</label><input id="scale" type="number" min="0.5" max="2" step="0.05" /></div>
+    </div>
+    <div class="row">
+      <div><label>Position X (%)</label><input id="posX" type="number" min="5" max="95" /></div>
+      <div><label>Position Y (%)</label><input id="posY" type="number" min="5" max="95" /></div>
+    </div>
+    <div>
+      <label>Sound (synth:* or /assets/sounds/...)</label>
+      <input id="sound" />
+    </div>
+    <div>
+      <label>Media URL (Image/GIF/WebM/MP4)</label>
+      <input id="mediaUrl" placeholder="/assets/images/..." />
+    </div>
+    <div>
+      <label>Upload Local Media</label>
+      <input id="mediaUpload" type="file" accept="image/*,video/webm,video/mp4,audio/*" />
+    </div>
+    <div class="btn-row">
+      <button id="btnUndo">Undo</button>
+      <button id="btnRedo">Redo</button>
+      <button id="btnTest" class="primary">Test Live</button>
+      <button id="btnSave" class="ok">Save Preset</button>
+    </div>
+    <div class="status" id="status"></div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <button id="btnVert">Vertical 1080×1920</button>
+      <button id="btnHoriz">Horizontal 1920×1080</button>
+      <a href="/dashboard" style="color:#4cc9f0;font-size:12px;margin-left:12px;">← Back to Dashboard</a>
+    </div>
+    <div id="viewport" class="vertical">
+      <div id="preview-card">
+        <div class="badge" id="pvBadge">VIP</div>
+        <div class="title" id="pvTitle">Alert Preview</div>
+        <div class="sub" id="pvSub">Drag to position</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let config = null;
+    let currentIdx = 0;
+    let undoStack = [];
+    let redoStack = [];
+
+    const els = {
+      select: document.getElementById('presetSelect'),
+      title: document.getElementById('titleTemplate'),
+      sub: document.getElementById('subtitleTemplate'),
+      color: document.getElementById('color'),
+      accent: document.getElementById('accent'),
+      duration: document.getElementById('durationMs'),
+      scale: document.getElementById('scale'),
+      posX: document.getElementById('posX'),
+      posY: document.getElementById('posY'),
+      sound: document.getElementById('sound'),
+      mediaUrl: document.getElementById('mediaUrl'),
+      upload: document.getElementById('mediaUpload'),
+      status: document.getElementById('status'),
+      viewport: document.getElementById('viewport'),
+      card: document.getElementById('preview-card'),
+      pvBadge: document.getElementById('pvBadge'),
+      pvTitle: document.getElementById('pvTitle'),
+      pvSub: document.getElementById('pvSub')
+    };
+
+    function setStatus(msg) { els.status.textContent = msg; }
+
+    async function load() {
+      const res = await fetch('/api/config');
+      config = await res.json();
+      els.select.innerHTML = (config.alerts.presets || []).map((p, i) => `<option value="${i}">${p.name || p.id}</option>`).join('');
+      loadPreset(0);
+    }
+
+    function snapshot() {
+      undoStack.push(JSON.stringify(config.alerts.presets[currentIdx]));
+      if (undoStack.length > 40) undoStack.shift();
+      redoStack = [];
+    }
+
+    function loadPreset(idx) {
+      currentIdx = idx;
+      const p = config.alerts.presets[idx];
+      if (!p) return;
+      els.title.value = p.titleTemplate || '';
+      els.sub.value = p.subtitleTemplate || '';
+      els.color.value = p.color || '#ff3b6b';
+      els.accent.value = p.accent || '#ffe699';
+      els.duration.value = p.durationMs || 4000;
+      els.scale.value = p.scale || 1;
+      els.posX.value = p.position?.x ?? 50;
+      els.posY.value = p.position?.y ?? 22;
+      els.sound.value = p.sound || '';
+      els.mediaUrl.value = p.mediaUrl || '';
+      renderPreview();
+    }
+
+    function applyInputsToPreset() {
+      const p = config.alerts.presets[currentIdx];
+      if (!p) return;
+      snapshot();
+      p.titleTemplate = els.title.value;
+      p.subtitleTemplate = els.sub.value;
+      p.color = els.color.value;
+      p.accent = els.accent.value;
+      p.durationMs = Number(els.duration.value) || 4000;
+      p.scale = Number(els.scale.value) || 1;
+      p.position = { x: Number(els.posX.value) || 50, y: Number(els.posY.value) || 22 };
+      p.sound = els.sound.value;
+      p.mediaUrl = els.mediaUrl.value;
+      renderPreview();
+    }
+
+    function renderPreview() {
+      const p = config.alerts.presets[currentIdx];
+      if (!p) return;
+      els.card.style.left = `${p.position?.x ?? 50}%`;
+      els.card.style.top = `${p.position?.y ?? 22}%`;
+      els.card.style.borderColor = p.color || '#ff3b6b';
+      els.card.style.transform = `translate(-50%,-50%) scale(${p.scale || 1})`;
+      els.pvBadge.textContent = p.tier || 'alert';
+      els.pvBadge.style.background = p.color || '#ff3b6b';
+      els.pvTitle.textContent = (p.titleTemplate || p.name || '').replace('{user}', 'KillauraFan').replace('{count}', '1').replace('{giftName}', p.name || 'Gift').replace('{coins}', String(p.minCoins || 30));
+      els.pvSub.textContent = (p.subtitleTemplate || '').replace('{coins}', String(p.minCoins || 30));
+      els.pvSub.style.color = p.accent || '#ffe699';
+    }
+
+    ['title', 'sub', 'color', 'accent', 'duration', 'scale', 'posX', 'posY', 'sound', 'mediaUrl'].forEach((k) => {
+      els[k].addEventListener('change', applyInputsToPreset);
+      els[k].addEventListener('input', () => {
+        const p = config.alerts.presets[currentIdx];
+        if (!p) return;
+        p.titleTemplate = els.title.value;
+        p.subtitleTemplate = els.sub.value;
+        p.color = els.color.value;
+        p.accent = els.accent.value;
+        p.scale = Number(els.scale.value) || 1;
+        p.position = { x: Number(els.posX.value) || 50, y: Number(els.posY.value) || 22 };
+        renderPreview();
+      });
+    });
+
+    els.select.addEventListener('change', () => loadPreset(Number(els.select.value)));
+
+    // Drag to position
+    let dragging = false;
+    els.card.addEventListener('pointerdown', (e) => { dragging = true; els.card.setPointerCapture(e.pointerId); snapshot(); });
+    els.card.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rect = els.viewport.getBoundingClientRect();
+      const x = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+      const y = Math.max(5, Math.min(95, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+      els.posX.value = x;
+      els.posY.value = y;
+      config.alerts.presets[currentIdx].position = { x, y };
+      renderPreview();
+    });
+    els.card.addEventListener('pointerup', () => { dragging = false; });
+
+    document.getElementById('btnVert').onclick = () => { els.viewport.className = 'vertical'; };
+    document.getElementById('btnHoriz').onclick = () => { els.viewport.className = 'horizontal'; };
+
+    document.getElementById('btnUndo').onclick = () => {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(config.alerts.presets[currentIdx]));
+      config.alerts.presets[currentIdx] = JSON.parse(undoStack.pop());
+      loadPreset(currentIdx);
+      setStatus('Undid last change');
+    };
+    document.getElementById('btnRedo').onclick = () => {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(config.alerts.presets[currentIdx]));
+      config.alerts.presets[currentIdx] = JSON.parse(redoStack.pop());
+      loadPreset(currentIdx);
+      setStatus('Redid change');
+    };
+    document.getElementById('btnSave').onclick = async () => {
+      const res = await fetch('/api/config', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alerts: { presets: config.alerts.presets } })
+      });
+      const data = await res.json();
+      setStatus(data.ok ? 'Saved preset to config!' : `Error: ${data.error}`);
+    };
+    document.getElementById('btnTest').onclick = () => {
+      const p = config.alerts.presets[currentIdx];
+      if (!p) return;
+      if (p.eventType === 'follow' || p.eventType === 'share') {
+        socket.emit('toolbox:simulate', { type: p.eventType, data: { user: 'EditorPreview' } });
+      } else {
+        socket.emit('toolbox:simulate', { type: 'gift', data: { user: 'EditorPreview', giftName: p.giftName || p.name, coins: p.minCoins || 30, repeatCount: 1 } });
+      }
+      setStatus('Triggered live test on Alerts Overlay');
+    };
+
+    els.upload.addEventListener('change', async () => {
+      const file = els.upload.files[0];
+      if (!file) return;
+      const cat = file.type.startsWith('audio/') ? 'sounds' : file.type.startsWith('video/') ? 'videos' : 'images';
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch(`/api/media/${cat}`, { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.ok) {
+        if (cat === 'sounds') els.sound.value = data.file.url;
+        else els.mediaUrl.value = data.file.url;
+        applyInputsToPreset();
+        setStatus(`Uploaded ${data.file.filename}`);
+      } else {
+        setStatus(`Upload failed: ${data.error}`);
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>

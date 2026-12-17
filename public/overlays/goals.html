@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Killaura Goals Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100vw; height: 100vh; background: transparent !important; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #fff; }
+    #goals {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 460px;
+      max-width: 90vw;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .goal {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(12, 15, 26, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .goal-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .bar-bg { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
+    .goal.done { border-color: #9ef01a; box-shadow: 0 0 24px rgba(158, 240, 26, 0.45); }
+  </style>
+</head>
+<body>
+  <div id="goals"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/overlays/overlay-common.js"></script>
+  <script>
+    const { escapeHtml, playSound, connectOverlaySocket } = window.KillauraOverlay;
+    const socket = connectOverlaySocket();
+    const container = document.getElementById('goals');
+
+    function render(goals) {
+      const active = (goals || []).filter((g) => g.enabled !== false);
+      container.innerHTML = active.map((g) => {
+        const pct = Math.min(100, Math.round(((g.current || 0) / Math.max(1, g.target || 1)) * 100));
+        return `
+          <div class="goal ${pct >= 100 ? 'done' : ''}">
+            <div class="goal-head">
+              <span>${escapeHtml(g.title)}</span>
+              <span>${Number(g.current || 0).toLocaleString()} / ${Number(g.target || 1).toLocaleString()} (${pct}%)</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${pct}%;background:${escapeHtml(g.color || '#ff3b6b')}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    socket.on('init:state', (s) => render(s.goals));
+    socket.on('goals:update', (d) => render(d.goals));
+    socket.on('goal:completed', () => playSound('synth:victory', 0.85));
+  </script>
+</body>
+</html>

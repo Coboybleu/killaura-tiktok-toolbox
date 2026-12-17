@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+data/database/*.db
+data/database/*.db-*
+data/backups/*.json
+data/history/*.json
+data/config/profiles/*.json
+public/assets/uploads/*
+!public/assets/uploads/.gitkeep
+*.log

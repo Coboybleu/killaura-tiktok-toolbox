@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Killaura Live Events Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100vw; height: 100vh; background: transparent !important; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #fff; }
+    #events {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ev {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(12, 15, 26, 0.85);
+      border-left: 3px solid var(--c, #00f5d4);
+      font-size: 13px;
+      font-weight: 700;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
+</head>
+<body>
+  <div id="events"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/overlays/overlay-common.js"></script>
+  <script>
+    const { escapeHtml, connectOverlaySocket } = window.KillauraOverlay;
+    const socket = connectOverlaySocket();
+    const list = document.getElementById('events');
+
+    function push(text, color = '#00f5d4') {
+      const el = document.createElement('div');
+      el.className = 'ev';
+      el.style.setProperty('--c', color);
+      el.textContent = text;
+      list.prepend(el);
+      while (list.children.length > 7) list.removeChild(list.lastChild);
+    }
+
+    socket.on('tiktok:follow', (e) => push(`+ Follow: ${e.user}`, '#2ec4b6'));
+    socket.on('tiktok:share', (e) => push(`↗ Share: ${e.user}`, '#3a86ff'));
+    socket.on('tiktok:gift', (e) => {
+      if (e.repeatEnd === false) return;
+      push(`★ ${e.user} sent ${e.repeatCount}x ${e.giftName}`, '#ffb703');
+    });
+    socket.on('vip:armed', (e) => push(`👑 VIP Armed: ${e.user}`, '#ffb703'));
+    socket.on('overlay:event', (e) => push(e.text || 'Event', e.color || '#00f5d4'));
+  </script>
+</body>
+</html>

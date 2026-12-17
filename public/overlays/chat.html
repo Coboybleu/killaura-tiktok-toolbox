@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Killaura Chat Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100vw; height: 100vh; background: transparent !important; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #fff; }
+    #chat {
+      position: fixed;
+      left: 20px;
+      bottom: 24px;
+      width: 420px;
+      max-width: 92vw;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .msg {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(12, 15, 26, 0.82);
+      border-left: 3px solid #4cc9f0;
+      font-size: 15px;
+      line-height: 1.35;
+      animation: slideIn 0.22s ease;
+    }
+    .msg.highlighted { border-left-color: #ffb703; background: rgba(255, 183, 3, 0.16); }
+    .msg.large { font-size: 20px; padding: 11px 15px; }
+    .msg.compact { padding: 4px 9px; font-size: 13px; }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; margin-right: 5px; vertical-align: middle; }
+    .b-mod { background: #2ec4b6; color: #09101a; }
+    .b-sub { background: #9b5de5; color: #fff; }
+    .b-vip { background: #ffb703; color: #09101a; }
+    .user { font-weight: 800; color: #90e0ef; margin-right: 6px; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div id="chat"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/overlays/overlay-common.js"></script>
+  <script>
+    const { escapeHtml, connectOverlaySocket } = window.KillauraOverlay;
+    const socket = connectOverlaySocket();
+    const chatEl = document.getElementById('chat');
+    let chatCfg = { maxMessages: 12, messageLifetimeMs: 30000, compact: false, largeText: false };
+
+    function appendMessage(ev) {
+      const div = document.createElement('div');
+      div.className = `msg${ev.highlighted ? ' highlighted' : ''}${chatCfg.compact ? ' compact' : ''}${chatCfg.largeText ? ' large' : ''}`;
+      let badges = '';
+      if (ev.isMod) badges += '<span class="badge b-mod">MOD</span>';
+      if (ev.isVip) badges += '<span class="badge b-vip">VIP</span>';
+      if (ev.isSub) badges += '<span class="badge b-sub">SUB</span>';
+      div.innerHTML = `${badges}<span class="user">${escapeHtml(ev.user)}:</span><span>${escapeHtml(ev.message)}</span>`;
+      chatEl.appendChild(div);
+
+      while (chatEl.children.length > (chatCfg.maxMessages || 12)) {
+        chatEl.removeChild(chatEl.firstChild);
+      }
+      setTimeout(() => div.remove(), Number(chatCfg.messageLifetimeMs || 30000));
+    }
+
+    socket.on('init:state', (s) => {
+      if (s.config?.chat) chatCfg = s.config.chat;
+      chatEl.innerHTML = '';
+      (s.chat || []).slice(-chatCfg.maxMessages).forEach(appendMessage);
+    });
+    socket.on('config:updated', (cfg) => { if (cfg?.chat) chatCfg = cfg.chat; });
+    socket.on('chat:display', appendMessage);
+  </script>
+</body>
+</html>
